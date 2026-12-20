@@ -9,7 +9,10 @@ from backend.database.models import create_tables
 def get_db_connection():
     """Create and return a SQLite database connection."""
 
-    connection = sqlite3.connect(Config.DATABASE_PATH)
+    connection = sqlite3.connect(
+        str(Config.DATABASE_PATH),
+        timeout=30
+    )
 
     connection.row_factory = sqlite3.Row
 
@@ -28,5 +31,6 @@ def initialize_database():
 
     try:
         create_tables(connection)
+        connection.commit()
     finally:
         connection.close()

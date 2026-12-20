@@ -7,3 +7,4 @@ beautifulsoup4>=4.12
 joblib>=1.4
 matplotlib>=3.9
 seaborn>=0.13
+gunicorn>=23.0
