@@ -1,0 +1,22 @@
+{
+    "algorithm": "Logistic Regression",
+    "accuracy": 0.9846745634387594,
+    "precision": 0.9823968290976918,
+    "recall": 0.9882725460302568,
+    "f1_score": 0.9853259280912015,
+    "roc_auc": 0.9985928100863333,
+    "pr_auc": 0.998701040544351,
+    "training_records": 65512,
+    "testing_records": 16378,
+    "features": 10000,
+    "confusion_matrix": [
+        [
+            7700,
+            151
+        ],
+        [
+            100,
+            8427
+        ]
+    ]
+}

@@ -1,0 +1,37 @@
+{
+    "ranking": [
+        {
+            "Algorithm": "Linear SVM",
+            "Accuracy": 0.9889485895713762,
+            "Precision": 0.986931155192532,
+            "Recall": 0.9919080567608772,
+            "F1-Score": 0.9894133473708838,
+            "ROC-AUC": 0.998997393057637,
+            "PR-AUC": 0.9989459694851206
+        },
+        {
+            "Algorithm": "Logistic Regression",
+            "Accuracy": 0.9846745634387594,
+            "Precision": 0.9823968290976918,
+            "Recall": 0.9882725460302568,
+            "F1-Score": 0.9853259280912015,
+            "ROC-AUC": 0.9985928100863333,
+            "PR-AUC": 0.998701040544351
+        },
+        {
+            "Algorithm": "Multinomial Naive Bayes",
+            "Accuracy": 0.9546953229942606,
+            "Precision": 0.9849258751712969,
+            "Recall": 0.9271725108478949,
+            "F1-Score": 0.955176996496315,
+            "ROC-AUC": 0.9951052705173795,
+            "PR-AUC": 0.9949886264801686
+        }
+    ],
+    "best_model": "Linear SVM",
+    "selection_metric": "F1-Score",
+    "tie_breakers": [
+        "PR-AUC",
+        "Recall"
+    ]
+}

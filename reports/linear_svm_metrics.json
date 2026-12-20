@@ -1,0 +1,49 @@
+{
+    "algorithm": "Linear SVM",
+    "accuracy": 0.9889485895713762,
+    "precision": 0.986931155192532,
+    "recall": 0.9919080567608772,
+    "f1_score": 0.9894133473708838,
+    "roc_auc": 0.998997393057637,
+    "pr_auc": 0.9989459694851206,
+    "training_records": 65512,
+    "testing_records": 16378,
+    "features": 10000,
+    "confusion_matrix": [
+        [
+            7739,
+            112
+        ],
+        [
+            69,
+            8458
+        ]
+    ],
+    "classification_report": {
+        "Legitimate": {
+            "precision": 0.9911629098360656,
+            "recall": 0.9857343013628838,
+            "f1-score": 0.9884411520531324,
+            "support": 7851.0
+        },
+        "Suspicious": {
+            "precision": 0.986931155192532,
+            "recall": 0.9919080567608772,
+            "f1-score": 0.9894133473708838,
+            "support": 8527.0
+        },
+        "accuracy": 0.9889485895713762,
+        "macro avg": {
+            "precision": 0.9890470325142988,
+            "recall": 0.9888211790618805,
+            "f1-score": 0.9889272497120081,
+            "support": 16378.0
+        },
+        "weighted avg": {
+            "precision": 0.9889596999297638,
+            "recall": 0.9889485895713762,
+            "f1-score": 0.9889473133350023,
+            "support": 16378.0
+        }
+    }
+}

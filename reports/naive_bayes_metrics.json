@@ -1,0 +1,22 @@
+{
+    "algorithm": "Multinomial Naive Bayes",
+    "accuracy": 0.9546953229942606,
+    "precision": 0.9849258751712969,
+    "recall": 0.9271725108478949,
+    "f1_score": 0.955176996496315,
+    "roc_auc": 0.9951052705173795,
+    "pr_auc": 0.9949886264801686,
+    "training_records": 65512,
+    "testing_records": 16378,
+    "features": 10000,
+    "confusion_matrix": [
+        [
+            7730,
+            121
+        ],
+        [
+            621,
+            7906
+        ]
+    ]
+}

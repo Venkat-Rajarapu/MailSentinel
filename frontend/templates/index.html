@@ -1,0 +1,518 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="color-scheme" content="dark">
+    <meta name="description" content="MailSentinel: Intelligent Email Threat Detection and Risk Assessment Platform.">
+    <title>MailSentinel · Intelligent Email Security</title>
+
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%232f6bff'/%3E%3Cpath d='M16 6l8 3v6c0 5-3.4 8.6-8 11-4.6-2.4-8-6-8-11V9z' fill='none' stroke='white' stroke-width='2' stroke-linejoin='round'/%3E%3C/svg%3E">
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@400;500;600;700&family=Sora:wght@500;600;700&display=swap" rel="stylesheet">
+
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.7/dist/chart.umd.min.js" defer></script>
+    <script src="https://unpkg.com/lucide@0.469.0/dist/umd/lucide.min.js" defer></script>
+    <script src="{{ url_for('static', filename='js/app.js') }}" defer></script>
+</head>
+
+<body>
+<a class="skip-link" href="#main">Skip to main content</a>
+
+<div class="app" id="app">
+
+    <!-- ============ SIDEBAR ============ -->
+    <aside class="sidebar" id="sidebar" aria-label="Primary">
+
+        <div class="sidebar-head">
+            <div class="brand">
+                <span class="brand-mark" aria-hidden="true"><i data-lucide="shield-check"></i></span>
+                <span class="brand-text">
+                    <strong>MailSentinel</strong>
+                    <small>Smart Email Security</small>
+                </span>
+            </div>
+            <button type="button" class="icon-btn sidebar-collapse" id="sidebarCollapse"
+                    aria-label="Collapse sidebar" aria-pressed="false" data-tooltip="Collapse sidebar">
+                <i data-lucide="panel-left-close"></i>
+            </button>
+        </div>
+
+        <nav class="nav" aria-label="Sections">
+            <a href="#dashboard" class="nav-item" data-view="dashboard" data-label="Dashboard">
+                <i data-lucide="layout-dashboard"></i><span>Dashboard</span>
+            </a>
+            <a href="#analyzer" class="nav-item" data-view="analyzer" data-label="Email Analyzer">
+                <i data-lucide="scan-search"></i><span>Email Analyzer</span>
+            </a>
+            <a href="#upload" class="nav-item" data-view="upload" data-label="EML Upload">
+                <i data-lucide="file-up"></i><span>EML Upload</span>
+            </a>
+            <a href="#history" class="nav-item" data-view="history" data-label="Analysis History">
+                <i data-lucide="history"></i><span>Analysis History</span>
+                <span class="nav-count" id="navHistoryCount" hidden>0</span>
+            </a>
+            <a href="#overview" class="nav-item" data-view="overview" data-label="Security Overview">
+                <i data-lucide="activity"></i><span>Security Overview</span>
+            </a>
+            <a href="#about" class="nav-item" data-view="about" data-label="About Project">
+                <i data-lucide="info"></i><span>About Project</span>
+            </a>
+        </nav>
+
+        <div class="sidebar-foot">
+            <div class="api-status" id="apiStatus" data-state="checking" role="status">
+                <span class="dot" aria-hidden="true"></span>
+                <span class="api-status-text">Checking API…</span>
+            </div>
+        </div>
+    </aside>
+
+    <div class="scrim" id="scrim" hidden></div>
+
+    <!-- ============ MAIN ============ -->
+    <div class="main">
+
+        <header class="topbar">
+            <button type="button" class="icon-btn menu-btn" id="menuBtn" aria-label="Open navigation"
+                    aria-controls="sidebar" aria-expanded="false">
+                <i data-lucide="menu"></i>
+            </button>
+
+            <div class="topbar-title">
+                <nav class="breadcrumb" aria-label="Breadcrumb">
+                    <span>MailSentinel</span>
+                    <i data-lucide="chevron-right" aria-hidden="true"></i>
+                    <span id="crumbCurrent" aria-current="page">Dashboard</span>
+                </nav>
+                <h1 id="pageTitle">Dashboard</h1>
+            </div>
+
+            <form class="global-search" id="globalSearch" role="search">
+                <i data-lucide="search" aria-hidden="true"></i>
+                <label for="globalSearchInput" class="sr-only">Search analysis history</label>
+                <input type="search" id="globalSearchInput" placeholder="Search history by subject, sender or ID"
+                       autocomplete="off">
+            </form>
+        </header>
+
+        <main id="main" class="content" tabindex="-1">
+
+            <!-- ============ DASHBOARD ============ -->
+            <section class="view" id="view-dashboard" data-title="Dashboard" aria-labelledby="dash-heading" hidden>
+
+                <div class="view-head">
+                    <div>
+                        <h2 id="dash-heading">Security Operations Dashboard</h2>
+                        <p>Monitor email threats, investigate suspicious messages, and analyze security risks.</p>
+                    </div>
+                    <div class="view-actions">
+                        <button type="button" class="btn btn-ghost" id="dashRefresh">
+                            <i data-lucide="refresh-cw"></i><span>Refresh</span>
+                        </button>
+                        <a class="btn btn-primary" href="#analyzer">
+                            <i data-lucide="scan-search"></i><span>Analyze an email</span>
+                        </a>
+                    </div>
+                </div>
+
+                <div class="stats" id="statsGrid">
+                    <article class="stat" data-tone="blue">
+                        <span class="stat-icon"><i data-lucide="mails"></i></span>
+                        <div class="stat-body">
+                            <p class="stat-label">Total emails analyzed</p>
+                            <p class="stat-value" id="statTotal">–</p>
+                            <p class="stat-note" id="statTotalNote">&nbsp;</p>
+                        </div>
+                    </article>
+                    <article class="stat" data-tone="red">
+                        <span class="stat-icon"><i data-lucide="shield-alert"></i></span>
+                        <div class="stat-body">
+                            <p class="stat-label">Suspicious emails</p>
+                            <p class="stat-value" id="statSuspicious">–</p>
+                            <p class="stat-note" id="statSuspiciousNote">&nbsp;</p>
+                        </div>
+                    </article>
+                    <article class="stat" data-tone="green">
+                        <span class="stat-icon"><i data-lucide="shield-check"></i></span>
+                        <div class="stat-body">
+                            <p class="stat-label">Legitimate emails</p>
+                            <p class="stat-value" id="statLegit">–</p>
+                            <p class="stat-note" id="statLegitNote">&nbsp;</p>
+                        </div>
+                    </article>
+                    <article class="stat" data-tone="critical">
+                        <span class="stat-icon"><i data-lucide="siren"></i></span>
+                        <div class="stat-body">
+                            <p class="stat-label">Critical risk emails</p>
+                            <p class="stat-value" id="statCritical">–</p>
+                            <p class="stat-note" id="statCriticalNote">&nbsp;</p>
+                        </div>
+                    </article>
+                </div>
+
+                <div class="grid-2">
+                    <section class="panel" aria-labelledby="chart1-h">
+                        <div class="panel-head">
+                            <h3 id="chart1-h">Email classification distribution</h3>
+                        </div>
+                        <div class="chart-box">
+                            <canvas id="classificationChart" role="img"
+                                    aria-label="Doughnut chart of suspicious versus legitimate emails"></canvas>
+                            <div class="chart-empty" id="classificationEmpty" hidden>
+                                <i data-lucide="chart-pie"></i>
+                                <p>No analyses yet</p>
+                            </div>
+                        </div>
+                        <ul class="legend" id="classificationLegend" aria-label="Classification legend"></ul>
+                    </section>
+
+                    <section class="panel" aria-labelledby="chart2-h">
+                        <div class="panel-head">
+                            <h3 id="chart2-h">Email risk distribution</h3>
+                        </div>
+                        <div class="chart-box">
+                            <canvas id="riskChart" role="img"
+                                    aria-label="Bar chart of emails by risk level: low, medium, high, critical"></canvas>
+                            <div class="chart-empty" id="riskEmpty" hidden>
+                                <i data-lucide="chart-column"></i>
+                                <p>No analyses yet</p>
+                            </div>
+                        </div>
+                        <ul class="legend" id="riskLegend" aria-label="Risk level legend"></ul>
+                    </section>
+                </div>
+
+                <section class="panel" aria-labelledby="recent-h">
+                    <div class="panel-head">
+                        <h3 id="recent-h">Recent analysis</h3>
+                        <a class="link" href="#history">View all history</a>
+                    </div>
+                    <div class="table-wrap">
+                        <table class="table" id="recentTable">
+                            <thead>
+                                <tr>
+                                    <th scope="col">Subject</th>
+                                    <th scope="col">Prediction</th>
+                                    <th scope="col" class="num">Risk score</th>
+                                    <th scope="col">Risk level</th>
+                                    <th scope="col">Date</th>
+                                    <th scope="col"><span class="sr-only">Actions</span></th>
+                                </tr>
+                            </thead>
+                            <tbody id="recentBody"></tbody>
+                        </table>
+                    </div>
+                </section>
+            </section>
+
+            <!-- ============ EMAIL ANALYZER ============ -->
+            <section class="view" id="view-analyzer" data-title="Email Analyzer" aria-labelledby="an-heading" hidden>
+                <div class="view-head">
+                    <div>
+                        <h2 id="an-heading">Email Analyzer</h2>
+                        <p>Paste the full text of a suspicious email. The model, URL checks and keyword rules run together.</p>
+                    </div>
+                </div>
+
+                <section class="panel">
+                    <form id="analysisForm" novalidate>
+                        <div class="field">
+                            <div class="field-row">
+                                <label for="emailText">Email content</label>
+                                <span class="counter" id="emailCounter" aria-live="polite">0 characters</span>
+                            </div>
+                            <textarea id="emailText" class="textarea" rows="12" spellcheck="false"
+                                      aria-describedby="emailHint emailError"
+                                      placeholder="Paste the email here, including the subject line, greeting, body text and any links.&#10;&#10;Example: Dear customer, your account has been suspended. Verify your password at http://…"></textarea>
+                            <p class="field-hint" id="emailHint">Tip: press Ctrl + Enter to analyze.</p>
+                            <p class="field-error" id="emailError" role="alert" hidden></p>
+                        </div>
+                        <div class="form-actions">
+                            <button type="submit" class="btn btn-primary" id="analyzeBtn">
+                                <i data-lucide="scan-search"></i><span>Analyze email</span>
+                            </button>
+                            <button type="button" class="btn btn-ghost" id="clearBtn">
+                                <i data-lucide="eraser"></i><span>Clear</span>
+                            </button>
+                        </div>
+                    </form>
+                </section>
+
+                <div id="analysisResult" class="result-region" aria-live="polite"></div>
+            </section>
+
+            <!-- ============ EML UPLOAD ============ -->
+            <section class="view" id="view-upload" data-title="EML Upload" aria-labelledby="up-heading" hidden>
+                <div class="view-head">
+                    <div>
+                        <h2 id="up-heading">EML Upload</h2>
+                        <p>Upload an exported .eml message. Headers, links and body are extracted and analyzed.</p>
+                    </div>
+                </div>
+
+                <section class="panel">
+                    <form id="uploadForm" novalidate>
+                        <div class="dropzone" id="dropzone">
+                            <span class="dropzone-icon"><i data-lucide="file-up"></i></span>
+                            <p class="dropzone-title">Drag and drop an .eml file here</p>
+                            <p class="dropzone-sub">or</p>
+                            <button type="button" class="btn btn-ghost" id="browseBtn">
+                                <i data-lucide="folder-open"></i><span>Browse files</span>
+                            </button>
+                            <input type="file" id="emlFile" accept=".eml" class="sr-only" tabindex="-1" aria-label="Choose an .eml file">
+                        </div>
+
+                        <div class="file-chip" id="fileChip" hidden>
+                            <i data-lucide="file-text"></i>
+                            <div class="file-meta">
+                                <strong id="fileName"></strong>
+                                <small id="fileSize"></small>
+                            </div>
+                            <button type="button" class="icon-btn" id="fileRemove" aria-label="Remove selected file">
+                                <i data-lucide="x"></i>
+                            </button>
+                        </div>
+
+                        <p class="field-error" id="uploadError" role="alert" hidden></p>
+
+                        <div class="form-actions">
+                            <button type="submit" class="btn btn-primary" id="uploadBtn" disabled>
+                                <i data-lucide="upload"></i><span>Upload and analyze</span>
+                            </button>
+                        </div>
+                    </form>
+                </section>
+
+                <div id="uploadResult" class="result-region" aria-live="polite"></div>
+            </section>
+
+            <!-- ============ HISTORY ============ -->
+            <section class="view" id="view-history" data-title="Analysis History" aria-labelledby="hi-heading" hidden>
+                <div class="view-head">
+                    <div>
+                        <h2 id="hi-heading">Analysis History</h2>
+                        <p>Every analysis saved in the database. Search, filter and open any record.</p>
+                    </div>
+                    <div class="view-actions">
+                        <button type="button" class="btn btn-ghost" id="historyRefresh">
+                            <i data-lucide="refresh-cw"></i><span>Refresh</span>
+                        </button>
+                    </div>
+                </div>
+
+                <section class="panel panel-flush">
+                    <div class="toolbar">
+                        <div class="search-field">
+                            <i data-lucide="search" aria-hidden="true"></i>
+                            <label for="historySearch" class="sr-only">Search history</label>
+                            <input type="search" id="historySearch" placeholder="Search subject, sender, receiver or ID" autocomplete="off">
+                        </div>
+                        <div class="select-field">
+                            <label for="filterPrediction">Prediction</label>
+                            <select id="filterPrediction">
+                                <option value="">All predictions</option>
+                                <option value="suspicious">Suspicious</option>
+                                <option value="legitimate">Legitimate</option>
+                            </select>
+                        </div>
+                        <div class="select-field">
+                            <label for="filterRisk">Risk level</label>
+                            <select id="filterRisk">
+                                <option value="">All risk levels</option>
+                                <option value="low">Low</option>
+                                <option value="medium">Medium</option>
+                                <option value="high">High</option>
+                                <option value="critical">Critical</option>
+                            </select>
+                        </div>
+                        <div class="select-field">
+                            <label for="filterSource">Source</label>
+                            <select id="filterSource">
+                                <option value="">All sources</option>
+                                <option value="text">Pasted text</option>
+                                <option value="eml">EML file</option>
+                            </select>
+                        </div>
+                        <button type="button" class="btn btn-quiet" id="filterReset">Reset filters</button>
+                    </div>
+
+                    <div class="table-wrap">
+                        <table class="table table-history" id="historyTable">
+                            <thead>
+                                <tr>
+                                    <th scope="col" aria-sort="none"><button type="button" class="sort" data-sort="id">ID<i data-lucide="chevrons-up-down"></i></button></th>
+                                    <th scope="col" aria-sort="none"><button type="button" class="sort" data-sort="subject">Subject<i data-lucide="chevrons-up-down"></i></button></th>
+                                    <th scope="col" aria-sort="none"><button type="button" class="sort" data-sort="source">Source<i data-lucide="chevrons-up-down"></i></button></th>
+                                    <th scope="col" aria-sort="none"><button type="button" class="sort" data-sort="ml_prediction">ML prediction<i data-lucide="chevrons-up-down"></i></button></th>
+                                    <th scope="col" class="num" aria-sort="none"><button type="button" class="sort" data-sort="url_risk_score">URL risk<i data-lucide="chevrons-up-down"></i></button></th>
+                                    <th scope="col" class="num" aria-sort="none"><button type="button" class="sort" data-sort="overall_risk_score">Overall risk<i data-lucide="chevrons-up-down"></i></button></th>
+                                    <th scope="col" aria-sort="none"><button type="button" class="sort" data-sort="overall_risk_level">Risk level<i data-lucide="chevrons-up-down"></i></button></th>
+                                    <th scope="col" aria-sort="none"><button type="button" class="sort" data-sort="created_at">Created<i data-lucide="chevrons-up-down"></i></button></th>
+                                    <th scope="col"><span class="sr-only">Actions</span></th>
+                                </tr>
+                            </thead>
+                            <tbody id="historyBody"></tbody>
+                        </table>
+                    </div>
+
+                    <div class="pager" id="pager">
+                        <p id="pagerInfo" aria-live="polite"></p>
+                        <div class="pager-controls">
+                            <button type="button" class="btn btn-ghost btn-sm" id="pagePrev">Previous</button>
+                            <span id="pageLabel"></span>
+                            <button type="button" class="btn btn-ghost btn-sm" id="pageNext">Next</button>
+                        </div>
+                    </div>
+                </section>
+            </section>
+
+            <!-- ============ SECURITY OVERVIEW ============ -->
+            <section class="view" id="view-overview" data-title="Security Overview" aria-labelledby="ov-heading" hidden>
+                <div class="view-head">
+                    <div>
+                        <h2 id="ov-heading">Security Overview</h2>
+                        <p>Aggregated findings across saved analyses, plus how the risk score is built.</p>
+                    </div>
+                    <div class="view-actions">
+                        <button type="button" class="btn btn-ghost" id="overviewRefresh">
+                            <i data-lucide="refresh-cw"></i><span>Refresh</span>
+                        </button>
+                    </div>
+                </div>
+
+                <div class="stats stats-3" id="overviewStats"></div>
+
+                <div class="grid-2">
+                    <section class="panel" aria-labelledby="ov-kw">
+                        <div class="panel-head">
+                            <h3 id="ov-kw">Most frequent suspicious keywords</h3>
+                        </div>
+                        <p class="panel-sub" id="ovKeywordNote"></p>
+                        <div id="overviewKeywords"></div>
+                    </section>
+
+                    <section class="panel" aria-labelledby="ov-top">
+                        <div class="panel-head">
+                            <h3 id="ov-top">Highest-risk emails</h3>
+                        </div>
+                        <div id="overviewTop"></div>
+                    </section>
+                </div>
+
+                <section class="panel" aria-labelledby="ov-method">
+                    <div class="panel-head">
+                        <h3 id="ov-method">How the overall risk score is calculated</h3>
+                    </div>
+                    <p class="panel-sub">Three components add up to a score out of 100.</p>
+                    <div class="method">
+                        <div class="method-item" data-tone="purple">
+                            <strong>Up to 40</strong>
+                            <span>Machine learning model</span>
+                            <p>40 points when the model classifies the email as suspicious, otherwise 0.</p>
+                        </div>
+                        <div class="method-item" data-tone="cyan">
+                            <strong>Up to 35</strong>
+                            <span>URL analysis</span>
+                            <p>The highest URL risk score found in the email, scaled to 35% of its value.</p>
+                        </div>
+                        <div class="method-item" data-tone="blue">
+                            <strong>Up to 25</strong>
+                            <span>Suspicious keywords</span>
+                            <p>5 points per detected keyword match, capped at 25.</p>
+                        </div>
+                    </div>
+                    <ul class="level-scale" aria-label="Risk level thresholds">
+                        <li data-level="low"><span class="swatch"></span>Low: below 25</li>
+                        <li data-level="medium"><span class="swatch"></span>Medium: 25 to 49</li>
+                        <li data-level="high"><span class="swatch"></span>High: 50 to 74</li>
+                        <li data-level="critical"><span class="swatch"></span>Critical: 75 and above</li>
+                    </ul>
+                </section>
+            </section>
+
+            <!-- ============ ABOUT ============ -->
+            <section class="view" id="view-about" data-title="About Project" aria-labelledby="ab-heading" hidden>
+                <div class="view-head">
+                    <div>
+                        <h2 id="ab-heading">About Project</h2>
+                        <p>MailSentinel is an intelligent email threat detection and risk assessment platform developed as a B.Tech project.</p>
+                    </div>
+                </div>
+
+                <div class="grid-2">
+                    <section class="panel">
+                        <div class="panel-head"><h3>What it does</h3></div>
+                        <p class="prose">The system classifies an email as suspicious or legitimate using a TF-IDF text model with a Linear SVM. It then inspects every link, scans for phishing keywords, and combines the three signals into one explainable risk score.</p>
+                        <p class="prose">Emails can be pasted as text or uploaded as .eml files. Each analysis is stored in SQLite so results can be reviewed later.</p>
+                    </section>
+                    <section class="panel">
+                        <div class="panel-head"><h3>Technology</h3></div>
+                        <dl class="tech">
+                            <div><dt>Backend</dt><dd>Python, Flask, SQLite</dd></div>
+                            <div><dt>Machine learning</dt><dd>Scikit-learn, TF-IDF, Linear SVM</dd></div>
+                            <div><dt>Text processing</dt><dd>NLP, BeautifulSoup</dd></div>
+                            <div><dt>Frontend</dt><dd>HTML5, CSS3, JavaScript, Chart.js, Lucide icons</dd></div>
+                        </dl>
+                    </section>
+                </div>
+
+                <section class="panel">
+                    <div class="panel-head"><h3>API endpoints used by this interface</h3></div>
+                    <div class="table-wrap">
+                        <table class="table">
+                            <thead><tr><th scope="col">Method</th><th scope="col">Endpoint</th><th scope="col">Purpose</th></tr></thead>
+                            <tbody>
+                                <tr><td><span class="method-tag">POST</span></td><td><code>/api/analyze</code></td><td>Analyze pasted email text</td></tr>
+                                <tr><td><span class="method-tag">POST</span></td><td><code>/api/upload-eml</code></td><td>Parse and analyze an .eml file</td></tr>
+                                <tr><td><span class="method-tag get">GET</span></td><td><code>/api/history</code></td><td>List saved analyses</td></tr>
+                                <tr><td><span class="method-tag get">GET</span></td><td><code>/api/history/&lt;id&gt;</code></td><td>Load one full analysis record</td></tr>
+                                <tr><td><span class="method-tag del">DELETE</span></td><td><code>/api/history/&lt;id&gt;</code></td><td>Delete one record</td></tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </section>
+            </section>
+
+        </main>
+
+        <footer class="footer">
+            © 2026 MailSentinel · Intelligent Email Security Platform
+        </footer>
+    </div>
+</div>
+
+<!-- ============ DIALOGS ============ -->
+<dialog class="dialog dialog-wide" id="detailDialog" aria-labelledby="detailTitle">
+    <div class="dialog-head">
+        <h2 id="detailTitle">Analysis record</h2>
+        <button type="button" class="icon-btn" data-close aria-label="Close details"><i data-lucide="x"></i></button>
+    </div>
+    <div class="dialog-body" id="detailBody"></div>
+</dialog>
+
+<dialog class="dialog" id="confirmDialog" aria-labelledby="confirmTitle" aria-describedby="confirmText">
+    <div class="dialog-head">
+        <h2 id="confirmTitle">Delete this record?</h2>
+    </div>
+    <div class="dialog-body">
+        <p id="confirmText"></p>
+    </div>
+    <div class="dialog-foot">
+        <button type="button" class="btn btn-ghost" id="confirmCancel">Cancel</button>
+        <button type="button" class="btn btn-danger" id="confirmOk">
+            <i data-lucide="trash-2"></i><span>Delete record</span>
+        </button>
+    </div>
+</dialog>
+
+<div class="toasts" id="toasts" role="region" aria-label="Notifications" aria-live="polite"></div>
+
+<noscript><p class="noscript">MailSentinel requires JavaScript enabled to run.</p></noscript>
+</body>
+</html>
